@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-zinc-750: #333338;
+  --color-zinc-805: #232327;
+  --color-zinc-850: #1e1e22;
+}
+
+/* Light Theme Variable and Utility Overrides */
+html:not(.dark) {
+  background-color: #f8fafc;
+  color: #0f172a;
+
+  & body {
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  /* Core text-color overrides */
+  .text-white, 
+  .text-zinc-50, 
+  .text-zinc-100, 
+  .text-zinc-200 {
+    color: #0f172a !important;
+  }
+
+  .text-zinc-300, 
+  .text-zinc-400, 
+  .text-zinc-500 {
+    color: #475569 !important;
+  }
+
+  /* Specific sub-elements / helpers */
+  .text-indigo-300 {
+    color: #4f46e5 !important;
+  }
+  
+  .bg-indigo-600\/10 {
+    background-color: rgb(79 70 229 / 0.08) !important;
+  }
+
+  /* Card and section backgrounds */
+  .bg-zinc-950 {
+    background-color: #f1f5f9 !important;
+  }
+
+  .bg-zinc-900, 
+  .bg-zinc-900\/90, 
+  .bg-zinc-900\/80,
+  .bg-zinc-900\/60 {
+    background-color: #ffffff !important;
+  }
+
+  .bg-zinc-850, 
+  .bg-zinc-805, 
+  .bg-zinc-800 {
+    background-color: #f1f5f9 !important;
+  }
+
+  /* Input fields / Interactive button backgrounds */
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  input[type="text"]::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Border color overrides */
+  .border-zinc-900,
+  .border-zinc-850,
+  .border-zinc-800,
+  .border-zinc-700 {
+    border-color: #e2e8f0 !important;
+  }
+
+  .divide-zinc-800 > * + * {
+    border-color: #e2e8f0 !important;
+  }
+
+  /* Scrollbar overrides for light theme */
+  ::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1 !important;
+    border-color: #f8fafc !important;
+  }
+  
+  /* Additional shadow for clean elevation */
+  .bg-zinc-900, 
+  .bg-zinc-900\/90 {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.03), 0 2px 4px -2px rgb(0 0 0 / 0.03), 0 10px 15px -3px rgb(0 0 0 / 0.02) !important;
+  }
+
+  /* Selected elements, labels and charts adjustments */
+  .text-emerald-405 {
+    color: #059669 !important;
+  }
+  
+  .text-amber-405 {
+    color: #d97706 !important;
+  }
+
+  /* Fix for simulator / modals in light mode */
+  .bg-black\/75 {
+    background-color: rgba(15, 23, 42, 0.4) !important;
+  }
+}
+
+@layer base {
+  body {
+    @apply font-sans text-zinc-900 dark:text-zinc-50 antialiased bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-200 dark:bg-zinc-800 rounded-full border-2 border-zinc-50 dark:border-zinc-950 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition-colors;
+  }
+}

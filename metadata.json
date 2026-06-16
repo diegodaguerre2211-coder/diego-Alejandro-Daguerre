@@ -1,0 +1,8 @@
+{
+  "name": "Remix: SocioPrest",
+  "description": "Un portal interactivo para prestamistas. Gestione clientes, configure cuotas con interés variable, registre pagos parciales y visualice la cartera pendiente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

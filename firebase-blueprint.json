@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Client personal data for loan registration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "dni": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dni", "firstName", "lastName", "createdBy", "createdAt"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "A loan granted to a client, split into installments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientDni": { "type": "string" },
+        "amount": { "type": "number" },
+        "installmentsCount": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "totalAmountToPay": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paid", "overdue"] },
+        "startDate": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "installments": { "type": "array" }
+      },
+      "required": ["clientId", "clientName", "clientDni", "amount", "installmentsCount", "interestRate", "totalAmountToPay", "totalPaid", "remainingAmount", "status", "startDate", "dueDate", "createdBy", "createdAt", "installments"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Clients registered by the lender"
+    },
+    "/loans/{loanId}": {
+      "schema": "Loan",
+      "description": "Loans granted by the lender"
+    }
+  }
+}
