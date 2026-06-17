@@ -13,10 +13,20 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icon.png" />
   </head>
-  <body class="bg-zinc-950 text-white select-none">
+  <body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
+      // Capturar de manera ultra-temprana el prompt de instalación de PWA de Google Chrome
+      window.deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window.deferredPrompt = e;
+        console.log('Evento beforeinstallprompt capturado con éxito de forma temprana.');
+        // Disparar un evento global personalizado para avisar a React si ya está renderizando
+        window.dispatchEvent(new CustomEvent('pwa-prompt-ready', { detail: e }));
+      });
+
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')

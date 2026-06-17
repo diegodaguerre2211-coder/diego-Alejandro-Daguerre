@@ -191,7 +191,7 @@ export default function DebtorReminderModal({
           <div className="p-4 bg-zinc-950/60 border border-zinc-850 rounded-2xl grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             <div className="col-span-2 sm:col-span-1">
               <span className="text-[9px] uppercase tracking-wider font-extrabold text-zinc-500">Cliente Deudor</span>
-              <p className="text-xs sm:text-sm font-black text-zinc-200 truncate mt-0.5">{client.lastName}, {client.firstName}</p>
+              <p className="text-xs sm:text-sm font-black text-zinc-200 break-words mt-0.5">{client.lastName}, {client.firstName}</p>
               <p className="text-[10px] font-mono text-zinc-405">DNI: {client.dni}</p>
             </div>
             <div>

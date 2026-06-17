@@ -257,7 +257,7 @@ export default function DashboardStats({ loans, clients, onResetAllData }: Dashb
   return (
     <div className="space-y-10">
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-zinc-900/90 border border-zinc-850 p-4 sm:p-6 rounded-3xl relative overflow-hidden group shadow-lg shadow-zinc-950/25">
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-transparent opacity-50" />
           <div className="absolute top-0 right-0 w-20 h-20 bg-indigo-500/5 rounded-full -mr-6 -mt-6" />
@@ -770,7 +770,7 @@ export default function DashboardStats({ loans, clients, onResetAllData }: Dashb
                 {upcomingPayments.slice(0, 4).map((pay, idx) => (
                   <div key={idx} className="p-3 bg-zinc-950 border border-zinc-850 rounded-xl flex justify-between items-center text-xs">
                     <div>
-                      <p className="font-bold text-zinc-200 truncate max-w-[120px]">{pay.clientName}</p>
+                      <p className="font-bold text-zinc-200 break-words leading-tight">{pay.clientName}</p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">Cuota {pay.installmentNum}</p>
                       <span className={`inline-block text-[9px] font-bold px-1.5 py-0.5 rounded mt-1.5 ${
                         pay.daysRem <= 3 

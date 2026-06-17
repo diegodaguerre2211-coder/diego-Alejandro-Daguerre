@@ -8,8 +8,8 @@ import { createServer as createViteServer } from "vite";
 import { fileURLToPath } from "url";
 
 // ES module compatibility
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __filename = typeof import.meta !== "undefined" && import.meta.url ? fileURLToPath(import.meta.url) : "";
+const __dirname = __filename ? path.dirname(__filename) : "";
 
 async function startServer() {
   const app = express();
@@ -150,6 +150,57 @@ async function startServer() {
     }
   }
 
+  // Helper to run generateContent on Gemini with retry and multiple model fallbacks in case of 503/429
+  async function generateContentWithFallback(params: {
+    contents: any;
+    config?: any;
+    primaryModel?: string;
+  }): Promise<any> {
+    const { contents, config } = params;
+    const modelCandidates = [
+      params.primaryModel || 'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-flash-latest'
+    ];
+
+    let lastError: any = null;
+
+    for (const modelName of modelCandidates) {
+      // Try up to 2 times for each model (transient/jittered retry)
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          console.log(`[Gemini] Requesting model ${modelName} (Attempt ${attempt}/2)...`);
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents,
+            config,
+          });
+          return response;
+        } catch (err: any) {
+          lastError = err;
+          const errMsg = String(err.message || "").toLowerCase();
+          const errStatus = String(err.status || "").toLowerCase();
+          
+          console.error(`[Gemini] Error with model ${modelName} on attempt ${attempt}:`, err.message || err);
+
+          // If it's a quota issue (RESOURCE_EXHAUSTED / code 429), break or try fallback
+          const isQuota = errMsg.includes("resource_exhausted") || errMsg.includes("quota") || errStatus.includes("resource_exhausted") || String(err.code) === "429";
+          const isRateLimitOrUnavailable = isQuota || errMsg.includes("demand") || errMsg.includes("temporary") || errMsg.includes("unavailable") || String(err.code) === "503";
+
+          if (attempt === 2 && !isRateLimitOrUnavailable) {
+            break;
+          }
+
+          if (attempt < 2) {
+            await new Promise(resolve => setTimeout(resolve, 250 + Math.random() * 250));
+          }
+        }
+      }
+    }
+
+    throw lastError;
+  }
+
   // Main Gemini Agent query router with function calling
   async function runAgentQuery(contents: any): Promise<{ text: string; action: any | null }> {
     if (!geminiApiKey) {
@@ -186,8 +237,8 @@ Directivas de búsqueda flexible:
 6. Formatea siempre los montos monetarios de forma prolija en pesos argentinos (ej: $350.000).
 7. Sé extremamente breve, ordenado y claro.`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.5-flash',
+      const response = await generateContentWithFallback({
+        primaryModel: 'gemini-3.5-flash',
         contents,
         config: {
           systemInstruction,
@@ -315,8 +366,8 @@ Directivas de búsqueda flexible:
         }
 
         // Send execution results back to get final conversational answer
-        const finalRes = await ai.models.generateContent({
-          model: 'gemini-3.5-flash',
+        const finalRes = await generateContentWithFallback({
+          primaryModel: 'gemini-3.5-flash',
           contents: [
             ...(Array.isArray(contents) ? contents : [{ role: 'user', parts: [{ text: contents }] }]),
             response.candidates?.[0]?.content,
@@ -342,15 +393,27 @@ Directivas de búsqueda flexible:
       };
     } catch (err: any) {
       console.error("Agent query execution error:", err);
-      const isQuotaExceeded = err.message?.includes("RESOURCE_EXHAUSTED") || err.message?.includes("quota") || err.status === "RESOURCE_EXHAUSTED";
+      
+      const errMsg = String(err.message || "");
+      const isQuotaExceeded = errMsg.includes("RESOURCE_EXHAUSTED") || errMsg.includes("quota") || err.status === "RESOURCE_EXHAUSTED";
+      const isUnavailable = errMsg.includes("503") || errMsg.includes("UNAVAILABLE") || errMsg.toLowerCase().includes("high demand") || errMsg.toLowerCase().includes("temporary") || errMsg.toLowerCase().includes("unavailable");
+
       if (isQuotaExceeded) {
         return {
           text: `⚠️ ¡Hola de nuevo! Mirá, superamos el límite diario de consultas de la versión gratuita de Gemini para este asistente. Podés volver a intentarlo más tarde o configurar tu propia API Key de Google para consultas ilimitadas y mayor velocidad.`,
           action: null
         };
       }
+
+      if (isUnavailable) {
+        return {
+          text: `⚠️ ¡Hola! En este momento, los servidores de Inteligencia Artificial de Google están experimentando una alta demanda temporal y no pudieron procesar tu consulta.\n\nPor favor, **esperá unos segundos y volvé a consultar o reintentar**, que suele corregirse muy rápido.`,
+          action: null
+        };
+      }
+
       return {
-        text: `⚠️ Disculpame, ocurrió un inconveniente al procesar tu consulta con la IA: ${err.message}`,
+        text: `⚠️ Disculpame, ocurrió un inconveniente al procesar tu consulta con la IA. Mensaje de error: ${err.message || "Error desconocido"}`,
         action: null
       };
     }

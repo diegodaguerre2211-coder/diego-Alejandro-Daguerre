@@ -292,9 +292,9 @@ export default function LoanDetails({ loan, client, onClose, onRegisterPayment, 
                   </div>
                 )}
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] uppercase tracking-widest text-zinc-500 font-bold">Ficha de Préstamo</span>
-                <h3 className="text-xl font-bold font-display mt-0.5 text-zinc-100">{loan.clientName}</h3>
+                <h3 className="text-xl font-bold font-display mt-0.5 text-zinc-100 break-words whitespace-normal leading-tight">{loan.clientName}</h3>
                 <p className="text-xs text-zinc-400 font-mono mt-0.5">DNI: {loan.clientDni}</p>
               </div>
             </div>

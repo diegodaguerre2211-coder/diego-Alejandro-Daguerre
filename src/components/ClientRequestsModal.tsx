@@ -119,7 +119,7 @@ export default function ClientRequestsModal({
                       }`}
                     >
                       <div className="min-w-0">
-                        <h4 className="font-bold text-sm text-zinc-100 truncate">
+                        <h4 className="font-bold text-sm text-zinc-100 break-words">
                           {req.lastName}, {req.firstName}
                         </h4>
                         <p className="text-[10px] text-zinc-500 font-mono mt-1">DNI {req.dni}</p>

@@ -1294,20 +1294,20 @@ export default function Dashboard({ user, theme }: DashboardProps) {
       </header>
 
       {/* Sub navigation Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 p-1.5 bg-zinc-900/80 border border-zinc-800 max-w-4xl rounded-2xl mb-8">
+      <div className="flex overflow-x-auto sm:grid sm:grid-cols-5 gap-1.5 sm:gap-2 p-1.5 bg-zinc-900/80 border border-zinc-800 max-w-4xl rounded-2xl mb-8 custom-scrollbar">
         <button
           onClick={() => setActiveTab('stats')}
-          className={`py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+          className={`py-2.5 px-4 whitespace-nowrap text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 sm:shrink cursor-pointer text-center ${
             activeTab === 'stats' 
               ? 'bg-zinc-800 text-indigo-300' 
               : 'text-zinc-400 hover:text-white'
           }`}
         >
-          📊 Panel de Control
+          📊 Panel
         </button>
         <button
           onClick={() => setActiveTab('clients')}
-          className={`py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+          className={`py-2.5 px-4 whitespace-nowrap text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 sm:shrink cursor-pointer text-center ${
             activeTab === 'clients' 
               ? 'bg-zinc-800 text-indigo-300' 
               : 'text-zinc-400 hover:text-white'
@@ -1317,7 +1317,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
         </button>
         <button
           onClick={() => setActiveTab('loans')}
-          className={`py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+          className={`py-2.5 px-4 whitespace-nowrap text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 sm:shrink cursor-pointer text-center ${
             activeTab === 'loans' 
               ? 'bg-zinc-800 text-indigo-300' 
               : 'text-zinc-400 hover:text-white'
@@ -1327,7 +1327,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
         </button>
         <button
           onClick={() => setActiveTab('collections')}
-          className={`py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+          className={`py-2.5 px-4 whitespace-nowrap text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 sm:shrink cursor-pointer text-center ${
             activeTab === 'collections' 
               ? 'bg-zinc-800 text-indigo-300' 
               : 'text-zinc-400 hover:text-white'
@@ -1337,13 +1337,13 @@ export default function Dashboard({ user, theme }: DashboardProps) {
         </button>
         <button
           onClick={() => setActiveTab('ai_agent')}
-          className={`py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all ${
+          className={`py-2.5 px-4 whitespace-nowrap text-xs font-bold uppercase tracking-wider rounded-xl transition-all shrink-0 sm:shrink cursor-pointer text-center ${
             activeTab === 'ai_agent' 
               ? 'bg-zinc-800 text-indigo-300' 
               : 'text-zinc-400 hover:text-white'
           }`}
         >
-          🤖 Agente IA
+          🤖 Asistente IA
         </button>
       </div>
 
@@ -1651,7 +1651,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5 break-all">
-                              <h3 className="font-bold text-zinc-100 text-base font-display truncate">
+                              <h3 className="font-bold text-zinc-100 text-base font-display break-words">
                                 {client.lastName}, {client.firstName}
                               </h3>
                               {clientLoans.some(l => l.status === 'overdue') && (
@@ -2016,7 +2016,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <h4 className="font-bold text-zinc-100 text-base sm:text-lg truncate">{loan.clientName}</h4>
+                            <h4 className="font-bold text-zinc-100 text-base sm:text-lg break-words">{loan.clientName}</h4>
                             <div className="flex flex-wrap items-center gap-2 mt-1">
                               <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">DNI: {loan.clientDni}</span>
                               <span className="text-[10px] text-zinc-400 font-semibold font-mono">
@@ -2856,7 +2856,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                             </div>
 
                             <div className="min-w-0">
-                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base truncate">{group.clientName}</h4>
+                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base break-words">{group.clientName}</h4>
                               <div className="flex flex-wrap items-center gap-2 mt-1">
                                 <span className="text-[9px] font-bold text-zinc-400 bg-zinc-850 px-2 py-0.5 rounded">
                                   DNI: {group.clientDni}
@@ -3016,7 +3016,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                             </div>
 
                             <div className="min-w-0">
-                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base truncate">{loan.clientName}</h4>
+                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base break-words">{loan.clientName}</h4>
                               <div className="flex flex-wrap items-center gap-2 mt-1">
                                 <span className="text-[9px] font-bold text-zinc-400 bg-zinc-850 px-2 py-0.5 rounded">
                                   DNI: {loan.clientDni}

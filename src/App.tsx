@@ -284,7 +284,7 @@ export default function App() {
       </nav>
 
       {/* Main viewport */}
-      <main className="p-2.5 sm:p-6">
+      <main className="p-0 sm:p-6">
         <Dashboard user={user} theme={theme} />
       </main>
     </div>
