@@ -684,7 +684,7 @@ export default function ClientRegistrationForm({ theme }: ClientRegistrationForm
                 </div>
 
                 <div className="pt-4">
-                  <p className="text-[10px] text-zinc-600 uppercase font-bold tracking-widest">Código de Trámite: SECURE_REQ_{Math.abs((lastName+firstName).hashCode() || 93845)}</p>
+                  <p className="text-[10px] text-zinc-600 uppercase font-bold tracking-widest">Código de Trámite: SECURE_REQ_{Math.abs(getSimpleHash(lastName+firstName) || 93845)}</p>
                 </div>
               </motion.div>
             )}
@@ -701,18 +701,13 @@ export default function ClientRegistrationForm({ theme }: ClientRegistrationForm
 }
 
 // Simple hash implementation for the visual code receipt
-declare global {
-  interface String {
-    hashCode(): number;
-  }
-}
-String.prototype.hashCode = function() {
+function getSimpleHash(str: string): number {
   let hash = 0;
-  if (this.length === 0) return hash;
-  for (let i = 0; i < this.length; i++) {
-    const chr = this.charCodeAt(i);
+  if (str.length === 0) return hash;
+  for (let i = 0; i < str.length; i++) {
+    const chr = str.charCodeAt(i);
     hash = ((hash << 5) - hash) + chr;
     hash |= 0; // Convert to 32bit integer
   }
   return hash;
-};
+}

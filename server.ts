@@ -644,7 +644,23 @@ Puedo ayudarte a consultar tus cobranzas, el estado de tus préstamos y los sald
       appType: "spa",
     });
     app.use(vite.middlewares);
-    console.log("Vite development server middleware mounted on Express wrapper.");
+    
+    // Catch-all route to serve and transform index.html for page loads inside dev/preview modes
+    app.get("*", async (req, res, next) => {
+      const url = req.originalUrl;
+      try {
+        let template = fs.readFileSync(
+          path.resolve(process.cwd(), "index.html"),
+          "utf-8"
+        );
+        template = await vite.transformIndexHtml(url, template);
+        res.status(200).set({ "Content-Type": "text/html" }).end(template);
+      } catch (e) {
+        vite.ssrFixStacktrace(e as Error);
+        next(e);
+      }
+    });
+    console.log("Vite development server middleware and index.html catch-all mounted on Express wrapper.");
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));

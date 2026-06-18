@@ -770,7 +770,7 @@ export default function DashboardStats({ loans, clients, onResetAllData }: Dashb
                 {upcomingPayments.slice(0, 4).map((pay, idx) => (
                   <div key={idx} className="p-3 bg-zinc-950 border border-zinc-850 rounded-xl flex justify-between items-center text-xs">
                     <div>
-                      <p className="font-bold text-zinc-200 break-words leading-tight">{pay.clientName}</p>
+                      <p className="font-bold text-zinc-200 whitespace-nowrap md:whitespace-normal overflow-x-auto md:overflow-visible scrollbar-none pb-0.5 max-w-[120px] sm:max-w-[160px] md:max-w-none block leading-tight">{pay.clientName}</p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">Cuota {pay.installmentNum}</p>
                       <span className={`inline-block text-[9px] font-bold px-1.5 py-0.5 rounded mt-1.5 ${
                         pay.daysRem <= 3 

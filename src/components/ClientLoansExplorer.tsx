@@ -47,12 +47,17 @@ export default function ClientLoansExplorer({
   const totalRemaining = clientLoans.reduce((sum, l) => sum + l.remainingAmount, 0);
 
   // States for partial payments
+  const [showOnlyActive, setShowOnlyActive] = useState<boolean>(false);
   const [payingInstallmentKey, setPayingInstallmentKey] = useState<string | null>(null); // "loanId_installmentNum"
   const [partialAmount, setPartialAmount] = useState<string>('');
   const [partialNote, setPartialNote] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const displayedLoans = showOnlyActive 
+    ? clientLoans.filter(l => l.status !== 'paid')
+    : clientLoans;
 
   const handleQuickToggle = async (loanId: string, instNum: number, isPaid: boolean) => {
     setActionError(null);
@@ -201,12 +206,46 @@ export default function ClientLoansExplorer({
             </div>
           ) : (
             <div className="space-y-6">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-zinc-400">Préstamos Registrados</h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800/60 pb-3">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-zinc-400">Préstamos Registrados</h4>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowOnlyActive(false)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 cursor-pointer ${
+                      !showOnlyActive 
+                        ? 'bg-zinc-800 text-white border-zinc-700' 
+                        : 'bg-zinc-900 text-zinc-400 border-zinc-850 hover:text-zinc-200'
+                    }`}
+                  >
+                    Todos ({clientLoans.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowOnlyActive(true)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                      showOnlyActive 
+                        ? 'bg-emerald-650 bg-emerald-600/20 text-emerald-400 border-emerald-500/30 font-bold' 
+                        : 'bg-zinc-900 text-zinc-400 border-zinc-850 hover:text-zinc-200'
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    Solo Activos ({clientLoans.filter(l => l.status !== 'paid').length})
+                  </button>
+                </div>
+              </div>
+
               <div className="space-y-6">
-                {clientLoans.map((loan, idx) => {
-                  const percentPaid = loan.totalAmountToPay > 0 
-                    ? (loan.totalPaid / loan.totalAmountToPay) * 100 
-                    : 0;
+                {displayedLoans.length === 0 ? (
+                  <div className="text-center py-12 bg-zinc-950/40 border border-zinc-850 rounded-2xl">
+                    <p className="text-xs text-zinc-500">No se encontraron préstamos activos para este cliente.</p>
+                  </div>
+                ) : (
+                  displayedLoans.map((loan) => {
+                    const idx = clientLoans.indexOf(loan);
+                    const percentPaid = loan.totalAmountToPay > 0 
+                      ? (loan.totalPaid / loan.totalAmountToPay) * 100 
+                      : 0;
 
                   return (
                     <div 
@@ -439,7 +478,8 @@ export default function ClientLoansExplorer({
                       </div>
                     </div>
                   );
-                })}
+                })
+              )}
               </div>
             </div>
           )}

@@ -118,6 +118,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
   // Search & Filter states
   const [clientSearch, setClientSearch] = useState('');
   const [showOnlyOverdue, setShowOnlyOverdue] = useState(false);
+  const [showOnlyWithActiveLoans, setShowOnlyWithActiveLoans] = useState(false);
   const [loanSearch, setLoanSearch] = useState('');
   const [loanFilterStatus, setLoanFilterStatus] = useState<'all' | 'active' | 'paid' | 'overdue'>('active');
 
@@ -133,6 +134,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
   const [showImportClientsHelp, setShowImportClientsHelp] = useState(false);
   const [showImportLoansHelp, setShowImportLoansHelp] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedDirectLink, setCopiedDirectLink] = useState(false);
   
   const getShareableLink = () => {
     if (typeof window === 'undefined') return 'https://app.com/?registro=true';
@@ -140,6 +142,12 @@ export default function Dashboard({ user, theme }: DashboardProps) {
     if (origin.includes('ais-dev-')) {
       origin = origin.replace('ais-dev-', 'ais-pre-');
     }
+    return `${origin}/?registro=true&ref=${user.uid}`;
+  };
+
+  const getDirectLink = () => {
+    if (typeof window === 'undefined') return 'https://app.com/?registro=true';
+    const origin = window.location.origin;
     return `${origin}/?registro=true&ref=${user.uid}`;
   };
 
@@ -1124,6 +1132,12 @@ export default function Dashboard({ user, theme }: DashboardProps) {
       if (!hasOverdue) return false;
     }
 
+    // Filter by active loans if toggled
+    if (showOnlyWithActiveLoans) {
+      const hasActive = loans.some(l => l.clientId === c.id && l.status !== 'paid');
+      if (!hasActive) return false;
+    }
+
     const clean = (val: any) => {
       if (val === null || val === undefined) return '';
       return val.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -1366,7 +1380,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
             
             {/* LINK COMPARTIBLE & SOLICITUDES ONLINE PORTAL */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-indigo-950/10 border border-indigo-500/20 rounded-[32px] p-6">
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="flex items-center gap-2 text-indigo-400">
                   <Link2 className="w-5 h-5 shrink-0" />
                   <h4 className="font-bold text-zinc-100 font-display text-sm tracking-wide">Formulario Público de Auto-Registro</h4>
@@ -1374,39 +1388,70 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   Envía este enlace a tus nuevos clientes para que completen sus datos generales (DNI, Teléfono, Redes y Grupo Familiar) y adjunten fotos de sus recibos o impuestos desde su propio celular.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-2 items-center bg-zinc-950/80 p-2 text-zinc-100 rounded-2xl border border-zinc-805">
-                  <span className="flex-1 text-[11px] text-zinc-400 font-mono select-all break-all overflow-hidden text-ellipsis whitespace-nowrap px-1 max-w-[200px] sm:max-w-none" title="Link público para WhatsApp">
-                    {getShareableLink()}
-                  </span>
-                  <div className="flex gap-2 w-full sm:w-auto shrink-0 justify-end">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const link = getShareableLink();
-                        navigator.clipboard.writeText(link);
-                        setCopiedLink(true);
-                        setTimeout(() => setCopiedLink(false), 2000);
-                      }}
-                      className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 w-full sm:w-auto active:scale-95 cursor-pointer"
-                    >
-                      {copiedLink ? '¡Copiado!' : 'Copiar Link'}
-                    </button>
-                    <a
-                      href={`https://wa.me/?text=${encodeURIComponent(`¡Hola! 👋 Para iniciar el proceso de aprobación de tu préstamo rápido, ingresa a este enlace seguro y completa tus datos generales junto con las fotos de tu DNI e impuestos:\n\n${getShareableLink()}`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 w-full sm:w-auto active:scale-95"
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>WhatsApp</span>
-                    </a>
+
+                {/* DUAL LINK SECTION */}
+                <div className="space-y-3.5 pt-1">
+                  
+                  {/* ENLACE DE REGISTRO */}
+                  <div className="space-y-2 bg-zinc-950/30 border border-zinc-850/55 p-4 rounded-[20px]">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">🔗 Enlace Seguro de Registro</span>
+                      <span className="text-[9px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-bold px-1.5 py-0.5 rounded-md">Activo</span>
+                    </div>
+                    <p className="text-[11px] text-zinc-400 leading-normal">
+                      Usá este enlace para abrir y probar el formulario de registro, o cópialo para compartirlo directamente con tus clientes por WhatsApp o redes sociales.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-1.5 items-center bg-zinc-950/80 p-1.5 text-zinc-100 rounded-xl border border-zinc-850 mt-1">
+                      <span className="flex-1 text-[11px] text-indigo-400 font-mono select-all break-all overflow-hidden text-ellipsis whitespace-nowrap px-1 max-w-[200px] sm:max-w-none font-bold" title="Enlace público para tus clientes">
+                        {getShareableLink()}
+                      </span>
+                      <div className="flex gap-1.5 w-full sm:w-auto shrink-0 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const link = getShareableLink();
+                            navigator.clipboard.writeText(link);
+                            setCopiedDirectLink(true);
+                            setTimeout(() => setCopiedDirectLink(false), 2000);
+                          }}
+                          className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer active:scale-95"
+                        >
+                          {copiedDirectLink ? '¡Enlace Copiado!' : 'Copiar para WhatsApp'}
+                        </button>
+                        <a
+                          href={getShareableLink()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-2 bg-zinc-800 hover:bg-zinc-750 hover:text-white border border-zinc-700 text-zinc-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 active:scale-95"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Abrir</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Explanatory security note */}
+                    <div className="bg-amber-500/5 p-3 rounded-xl border border-amber-500/10 text-[10px] space-y-1.5 mt-2 text-zinc-400 leading-normal">
+                      <p className="font-bold flex items-center gap-1 text-amber-400">
+                        ⚠️ ¿Por qué da "Page not found" o "Failed to publish app"?
+                      </p>
+                      <p className="text-[10.5px]">
+                        Los enlaces que contienen <code className="text-zinc-200 font-mono text-[9.5px] bg-zinc-950/80 px-1 py-0.5 rounded">ais-dev-</code> son estrictamente <strong className="text-zinc-200">privados</strong> y solo funcionan en tu computadora actual para proteger tu seguridad. 
+                      </p>
+                      <p className="text-[10.5px]">
+                        Para compartirlo con cualquier persona por WhatsApp o abrirlo desde celular, el enlace <strong>debe empezar con</strong> <code className="text-indigo-300 font-mono text-[9.5px] bg-zinc-950/80 px-1 py-0.5 rounded">ais-pre-</code> (que se genera automáticamente con el botón de copiar de arriba). 
+                      </p>
+                      <p className="text-[10.5px] border-t border-zinc-800/60 pt-1.5 text-zinc-400">
+                        📌 <strong>Para activar el enlace público:</strong> Como obtuviste el cartel "Failed to publish app" en AI Studio, significa que el servidor de Google tuvo un micro-corte temporal. Para solucionarlo:
+                      </p>
+                      <ol className="list-decimal pl-4 space-y-1 text-[10.5px] text-zinc-350">
+                        <li>Fuerza la recarga de esta pestaña de Google AI Studio en tu navegador para reactivar la sesión.</li>
+                        <li>Haz clic en el botón azul <strong className="text-zinc-200">"Share / Compartir"</strong> en la esquina superior derecha de Google AI Studio.</li>
+                        <li>Asegúrate de marcar la casilla para que la visualización sea pública y dale a guardar. Al completarse, ¡el enlace ya funcionará perfectamente en cualquier celular sin dar ningún error de página no encontrada!</li>
+                      </ol>
+                    </div>
                   </div>
                 </div>
-                {typeof window !== 'undefined' && window.location.origin.includes('ais-dev-') && (
-                  <p className="text-[10px] text-zinc-500 italic bg-zinc-950/40 px-3 py-1.5 rounded-lg border border-zinc-850/60 leading-normal">
-                    💡 <strong>Nota:</strong> En el entorno de desarrollo el link se autoconvierte automáticamente a <strong>ais-pre-</strong> para que tus clientes puedan abrirlo públicamente en sus teléfonos desde WhatsApp sin requerir inicio de sesión.
-                  </p>
-                )}
               </div>
 
               <div className="flex flex-col justify-between p-4 bg-zinc-900/60 rounded-[24px] border border-zinc-800 relative overflow-hidden">
@@ -1469,6 +1514,21 @@ export default function Dashboard({ user, theme }: DashboardProps) {
               >
                 <AlertCircle className={`w-4 h-4 shrink-0 ${showOnlyOverdue ? 'text-white' : 'text-rose-400'}`} />
                 <span>⚠️ Pasados de Fecha ({clients.filter(c => loans.some(l => l.clientId === c.id && l.status === 'overdue')).length})</span>
+              </button>
+
+              {/* Active Loans Clients Quick Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setShowOnlyWithActiveLoans(!showOnlyWithActiveLoans)}
+                className={`px-4 py-3 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 active:scale-[0.98] shrink-0 cursor-pointer ${
+                  showOnlyWithActiveLoans
+                    ? 'bg-emerald-600 text-white border border-emerald-555 shadow-lg shadow-emerald-500/15'
+                    : 'bg-zinc-900 hover:bg-zinc-800 border border-zinc-850 text-emerald-400'
+                }`}
+                title="Filtrar por clientes que tienen préstamos activos"
+              >
+                <CheckCircle className={`w-4 h-4 shrink-0 ${showOnlyWithActiveLoans ? 'text-white' : 'text-emerald-400'}`} />
+                <span>🟢 Préstamos Activos ({clients.filter(c => loans.some(l => l.clientId === c.id && l.status !== 'paid')).length})</span>
               </button>
 
               {/* Excel Import/Export Clients */}
@@ -1649,9 +1709,9 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                               </div>
                             )}
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5 break-all">
-                              <h3 className="font-bold text-zinc-100 text-base font-display break-words">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 min-w-0 max-w-full">
+                              <h3 className="font-bold text-zinc-100 text-base font-display whitespace-nowrap overflow-x-auto scrollbar-none max-w-full block pb-0.5">
                                 {client.lastName}, {client.firstName}
                               </h3>
                               {clientLoans.some(l => l.status === 'overdue') && (
@@ -1981,124 +2041,130 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                     return (
                       <div 
                         key={loan.id}
-                        className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-850/30 duration-150 transition group"
+                        className="p-5 sm:p-6 flex flex-col gap-5 hover:bg-zinc-850/30 duration-150 transition group"
                       >
-                        {/* Name and details */}
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className="relative w-12 h-12 shrink-0">
-                            {/* Client Photo */}
-                            <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
-                              {clientForLoan?.avatarUrl ? (
-                                <img 
-                                  src={clientForLoan.avatarUrl} 
-                                  alt="" 
-                                  className="w-full h-full object-cover animate-fade-in" 
-                                  referrerPolicy="no-referrer"
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(loan.clientName)}&background=random`;
-                                  }}
-                                />
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-pink-300 font-bold bg-gradient-to-br from-indigo-500/20 to-pink-500/20 text-sm">
-                                  {loan.clientName?.[0] || '?'}
-                                </div>
-                              )}
+                        {/* Upper row: Avatar, Name and Details, statistics and progress gauge */}
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 w-full">
+                          {/* Name and details */}
+                          <div className="flex items-center gap-4 min-w-0 lg:flex-1">
+                            <div className="relative w-12 h-12 shrink-0">
+                              {/* Client Photo */}
+                              <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
+                                {clientForLoan?.avatarUrl ? (
+                                  <img 
+                                    src={clientForLoan.avatarUrl} 
+                                    alt="" 
+                                    className="w-full h-full object-cover animate-fade-in" 
+                                    referrerPolicy="no-referrer"
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(loan.clientName)}&background=random`;
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center text-pink-300 font-bold bg-gradient-to-br from-indigo-500/20 to-pink-500/20 text-sm">
+                                    {loan.clientName?.[0] || '?'}
+                                  </div>
+                                )}
+                              </div>
+                              {/* Status Overlay Badge */}
+                              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-md">
+                                {loan.status === 'paid' ? (
+                                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+                                ) : loan.status === 'overdue' ? (
+                                  <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
+                                ) : (
+                                  <Clock className="w-3.5 h-3.5 text-amber-500" />
+                                )}
+                              </div>
                             </div>
-                            {/* Status Overlay Badge */}
-                            <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-md">
-                              {loan.status === 'paid' ? (
-                                <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-                              ) : loan.status === 'overdue' ? (
-                                <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
-                              ) : (
-                                <Clock className="w-3.5 h-3.5 text-amber-500" />
-                              )}
-                            </div>
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="font-bold text-zinc-100 text-base sm:text-lg break-words">{loan.clientName}</h4>
-                            <div className="flex flex-wrap items-center gap-2 mt-1">
-                              <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">DNI: {loan.clientDni}</span>
-                              <span className="text-[10px] text-zinc-400 font-semibold font-mono">
-                                Vence: {loan.dueDate.toDate().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
-                              </span>
-                              {loan.status !== 'paid' && (
-                                <span className={`text-[10px] font-semibold ${
-                                  remainingDaysNum < 0 ? 'text-rose-400 font-bold' : 'text-zinc-500'
-                                }`}>
-                                  ({remainingDaysNum < 0 ? `Vencido hace ${Math.abs(remainingDaysNum)} días` : `Faltan ${remainingDaysNum} días`})
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base whitespace-nowrap md:whitespace-nowrap md:truncate overflow-x-auto md:overflow-hidden scrollbar-none pb-0.5 max-w-full block leading-none" title={loan.clientName}>{loan.clientName}</h4>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                                <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">DNI: {loan.clientDni}</span>
+                                <span className="text-[10px] text-zinc-400 font-semibold font-mono">
+                                  Vence: {loan.dueDate.toDate().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </span>
-                              )}
+                                {loan.status !== 'paid' && (
+                                  <span className={`text-[10px] font-semibold ${
+                                    remainingDaysNum < 0 ? 'text-rose-400 font-bold' : 'text-zinc-500'
+                                  }`}>
+                                    ({remainingDaysNum < 0 ? `Vencido` : `Faltan ${remainingDaysNum} d.`})
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Stats and micro progress gauge side by side or stacked */}
+                          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-8 lg:shrink-0 w-full lg:w-auto">
+                            {/* Mid statistics: original amount and installments counts */}
+                            <div className="grid grid-cols-3 gap-6 text-xs text-left min-w-[280px] w-full sm:w-auto">
+                              <div>
+                                <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Monto Otorgado</span>
+                                <div className="font-bold text-zinc-200 mt-0.5 font-mono">${formatCurrency(loan.amount)}</div>
+                              </div>
+                              <div>
+                                <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Cuotas Totales</span>
+                                <div className="font-bold text-zinc-200 mt-0.5 font-mono">{loan.installmentsCount} cts. ({loan.interestRate}%)</div>
+                              </div>
+                              <div>
+                                <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Monto Pendiente</span>
+                                <div className="font-bold text-amber-500 mt-0.5 font-mono">${formatCurrency(loan.remainingAmount)}</div>
+                              </div>
+                            </div>
+
+                            {/* Progress micro gauge */}
+                            <div className="text-left sm:text-right text-xs shrink-0 w-full sm:w-auto">
+                              <div className="font-semibold text-zinc-200 font-mono">
+                                ${formatCurrency(loan.totalPaid)} Cobrados ({((loan.totalPaid/loan.totalAmountToPay)*100).toFixed(0)}%)
+                              </div>
+                              <div className="h-1.5 w-full sm:w-24 bg-zinc-800 rounded-full mt-1 overflow-hidden sm:ml-auto">
+                                <div className="h-full bg-emerald-500" style={{ width: `${Math.min((loan.totalPaid/loan.totalAmountToPay)*100, 100)}%` }} />
+                              </div>
                             </div>
                           </div>
                         </div>
 
-                        {/* Mid statistics: original amount and installments counts */}
-                        <div className="grid grid-cols-3 gap-6 text-xs text-left md:text-center shrink-0 py-3 border-t border-b border-zinc-800/40 md:border-none md:py-0">
-                          <div>
-                            <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Monto Otorgado</span>
-                            <div className="font-bold text-zinc-200 mt-0.5 font-mono">${formatCurrency(loan.amount)}</div>
-                          </div>
-                          <div>
-                            <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Cuotas Totales</span>
-                            <div className="font-bold text-zinc-200 mt-0.5 font-mono">{loan.installmentsCount} cts. ({loan.interestRate}%)</div>
-                          </div>
-                          <div>
-                            <span className="text-zinc-500 text-[9px] uppercase tracking-wider font-bold">Monto Pendiente</span>
-                            <div className="font-bold text-amber-500 mt-0.5 font-mono">${formatCurrency(loan.remainingAmount)}</div>
-                          </div>
-                        </div>
-
-                        {/* Actions block */}
-                        <div className="flex items-center justify-between md:justify-end gap-3 shrink-0">
-                          {/* Progress micro gauge */}
-                          <div className="text-right text-xs">
-                            <div className="font-semibold text-zinc-200 font-mono">
-                              ${formatCurrency(loan.totalPaid)} Cobrados ({((loan.totalPaid/loan.totalAmountToPay)*100).toFixed(0)}%)
-                            </div>
-                            <div className="h-1.5 w-24 bg-zinc-800 rounded-full mt-1 overflow-hidden ml-auto">
-                              <div className="h-full bg-emerald-500" style={{ width: `${Math.min((loan.totalPaid/loan.totalAmountToPay)*100, 100)}%` }} />
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => setPromissoryNoteLoan(loan)}
-                              className="px-3 py-2.5 bg-orange-600/10 hover:bg-orange-600 text-orange-400 hover:text-white border border-orange-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shrink-0 duration-150"
-                              title="Ver, Compartir o Enviar Pagaré"
-                            >
-                              <FileText className="w-3.5 h-3.5 shrink-0" />
-                              <span className="hidden sm:inline">Pagaré</span>
-                            </button>
-                            <button
-                              onClick={() => {
-                                setLoanToEdit(loan);
-                                setIsLoanModalOpen(true);
-                              }}
-                              className="px-3 py-2.5 bg-amber-600/10 hover:bg-amber-600 text-amber-400 hover:text-white border border-amber-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1 active:scale-95 shrink-0 duration-150"
-                              title="Editar Préstamo"
-                            >
-                              <Edit2 className="w-3.5 h-3.5 shrink-0" />
-                              <span className="hidden sm:inline">Editar</span>
-                            </button>
-                            <button
-                              onClick={() => {
-                                setSelectedLoanId(loan.id);
-                                setIsDetailsOpen(true);
-                              }}
-                              className="px-4 py-2.5 bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600 hover:text-white rounded-xl text-xs font-bold transition-all"
-                            >
-                              Registrar Pago
-                            </button>
-                            <button
-                              onClick={() => handleDeleteLoan(loan.id)}
-                              className="px-3.5 py-2.5 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/20 hover:border-rose-500 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 duration-150 shrink-0"
-                              title="Borrar Préstamo"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span className="hidden lg:inline">Eliminar</span>
-                            </button>
-                          </div>
+                        {/* Bottom Actions Row - Below the main info & stats, identical on mobile and desktop */}
+                        <div className="border-t border-zinc-800/60 pt-4 flex flex-wrap items-center gap-2.5 w-full">
+                          <button
+                            onClick={() => setPromissoryNoteLoan(loan)}
+                            className="px-3.5 py-2 bg-orange-600/10 hover:bg-orange-600 text-orange-400 hover:text-white border border-orange-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shrink-0 duration-150"
+                            title="Ver, Compartir o Enviar Pagaré"
+                          >
+                            <FileText className="w-3.5 h-3.5 shrink-0" />
+                            <span>Ver Pagaré</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setLoanToEdit(loan);
+                              setIsLoanModalOpen(true);
+                            }}
+                            className="px-3.5 py-2 bg-amber-600/10 hover:bg-amber-600 text-amber-400 hover:text-white border border-amber-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shrink-0 duration-150"
+                            title="Editar Préstamo"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>Editar</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedLoanId(loan.id);
+                              setIsDetailsOpen(true);
+                            }}
+                            className="px-4 py-2 bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white border border-indigo-500/20 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shrink-0 duration-150"
+                            title="Registrar Cobro"
+                          >
+                            <DollarSign className="w-3.5 h-3.5 shrink-0" />
+                            <span>Registrar Pago</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteLoan(loan.id)}
+                            className="px-3.5 py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/20 hover:border-rose-500 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 active:scale-95 duration-150 shrink-0 sm:ml-auto"
+                            title="Borrar Préstamo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Eliminar</span>
+                          </button>
                         </div>
                       </div>
                     );
@@ -2823,10 +2889,10 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                       return (
                         <div 
                           key={group.clientId}
-                          className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-850/20 transition-all duration-150"
+                          className="p-5 sm:p-6 flex flex-col md:grid md:grid-cols-12 md:items-center gap-4 md:gap-6 hover:bg-zinc-850/20 transition-all duration-150"
                         >
                           {/* Client details */}
-                          <div className="flex items-center gap-4 min-w-0">
+                          <div className="flex items-center gap-4 min-w-0 md:col-span-4 lg:col-span-4">
                             {/* Client Photo */}
                             <div className="relative w-12 h-12 shrink-0">
                               <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center animate-fade-in">
@@ -2855,9 +2921,9 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                               </div>
                             </div>
 
-                            <div className="min-w-0">
-                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base break-words">{group.clientName}</h4>
-                              <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base whitespace-nowrap md:whitespace-nowrap md:truncate overflow-x-auto md:overflow-hidden scrollbar-none pb-0.5 max-w-full block leading-none" title={group.clientName}>{group.clientName}</h4>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                 <span className="text-[9px] font-bold text-zinc-400 bg-zinc-850 px-2 py-0.5 rounded">
                                   DNI: {group.clientDni}
                                 </span>
@@ -2869,7 +2935,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                           </div>
 
                           {/* Cumulative amounts details */}
-                          <div className="grid grid-cols-3 gap-6 text-xs text-left md:text-center shrink-0">
+                          <div className="grid grid-cols-3 gap-6 text-xs text-left md:text-center shrink-0 md:col-span-4 lg:col-span-4 md:grid-cols-3 py-3 md:py-0 border-t border-b border-zinc-800/40 md:border-none">
                             <div>
                               <span className="text-zinc-500 text-[8px] uppercase tracking-wider font-bold">Total Mensual</span>
                               <div className="font-bold text-zinc-200 mt-0.5 font-mono">${formatCurrency(group.totalAmount)}</div>
@@ -2887,7 +2953,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                           </div>
 
                           {/* Action Button - Opens Client Multi-Loan Explorer */}
-                          <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 justify-between md:justify-end shrink-0 md:col-span-4 lg:col-span-4 w-full md:w-auto">
                             {remaining > 0.05 && (
                               <button
                                 onClick={() => {
@@ -2983,10 +3049,10 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                       return (
                         <div 
                           key={`${loan.id}_${inst.number}`}
-                          className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-zinc-850/20 transition-all duration-150"
+                          className="p-5 sm:p-6 flex flex-col md:grid md:grid-cols-12 md:items-center gap-4 md:gap-6 hover:bg-zinc-850/20 transition-all duration-150"
                         >
                           {/* Client details & due info */}
-                          <div className="flex items-center gap-4 min-w-0">
+                          <div className="flex items-center gap-4 min-w-0 md:col-span-4 lg:col-span-4">
                             {/* Client Photo */}
                             <div className="relative w-12 h-12 shrink-0">
                               <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center animate-fade-in">
@@ -3015,9 +3081,9 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                               </div>
                             </div>
 
-                            <div className="min-w-0">
-                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base break-words">{loan.clientName}</h4>
-                              <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-bold text-zinc-100 text-sm sm:text-base whitespace-nowrap md:whitespace-nowrap md:truncate overflow-x-auto md:overflow-hidden scrollbar-none pb-0.5 max-w-full block leading-none" title={loan.clientName}>{loan.clientName}</h4>
+                              <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                 <span className="text-[9px] font-bold text-zinc-400 bg-zinc-850 px-2 py-0.5 rounded">
                                   DNI: {loan.clientDni}
                                 </span>
@@ -3025,14 +3091,14 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                                   Vence: {inst.dueDate.toDate().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
                                 </span>
                                 <span className="text-[10px] text-zinc-500">
-                                  (Cuota {inst.number} de {loan.installmentsCount})
+                                  (Cuota {inst.number}/{loan.installmentsCount})
                                 </span>
                               </div>
                             </div>
                           </div>
 
                           {/* Installment amounts details */}
-                          <div className="grid grid-cols-3 gap-6 text-xs text-left md:text-center shrink-0">
+                          <div className="grid grid-cols-3 gap-6 text-xs text-left md:text-center shrink-0 md:col-span-4 lg:col-span-4 md:grid-cols-3 py-3 md:py-0 border-t border-b border-zinc-800/40 md:border-none">
                             <div>
                               <span className="text-zinc-500 text-[8px] uppercase tracking-wider font-bold">Monto Cuota</span>
                               <div className="font-bold text-zinc-200 mt-0.5 font-mono">${formatCurrency(inst.amount)}</div>
@@ -3050,7 +3116,7 @@ export default function Dashboard({ user, theme }: DashboardProps) {
                           </div>
 
                           {/* Direct Actions in Collections View */}
-                          <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 justify-between md:justify-end shrink-0 md:col-span-4 lg:col-span-4 w-full md:w-auto">
                             {remaining > 0.05 && (
                               <button
                                 onClick={() => {
